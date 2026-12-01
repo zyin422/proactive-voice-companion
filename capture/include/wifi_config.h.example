@@ -1,0 +1,16 @@
+#ifndef WIFI_CONFIG_H
+#define WIFI_CONFIG_H
+
+// Replace with your local 2.4 GHz Wi-Fi credentials
+#define WIFI_SSID       "YOUR_WIFI_SSID"
+#define WIFI_PASSWORD   "YOUR_WIFI_PASSWORD"
+
+// Destination Ingestion Server (Your Mac or Raspberry Pi 5)
+#define SERVER_HOST     "10.195.81.243"
+#define SERVER_PORT     8000
+#define SERVER_PATH     "/v1/audio/upload"
+
+// Device authentication token (must match INGEST_AUTH_TOKEN in condense/.env)
+#define DEVICE_TOKEN    "super_secret_pico_token_123"
+
+#endif // WIFI_CONFIG_H

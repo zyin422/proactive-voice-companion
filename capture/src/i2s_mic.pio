@@ -1,0 +1,62 @@
+.program i2s_mic
+.side_set 2
+
+; Pin mapping for side-set:
+; bit 0 = SCK (BCLK)
+; bit 1 = WS  (LRCLK)
+; IN pin = SD (Serial Data)
+;
+; Philips I2S Timing:
+; 64 BCLK cycles per audio frame (32 Left, 32 Right).
+; WS transitions 1 clock cycle before MSB data bit.
+; INMP441 with L/R tied to GND drives 24 bits on Left channel (WS=0)
+; and is high-Z during Right channel (WS=1).
+
+.wrap_target
+    ; --- LEFT CHANNEL (WS = 0) ---
+    set x, 30             side 0b00   ; 1 BCLK delay period (SCK low, WS low)
+left_loop:
+    in pins, 1            side 0b01   ; Sample bit on SCK rising edge
+    jmp x-- left_loop     side 0b00   ; SCK falling edge
+    in pins, 1            side 0b11   ; Sample 32nd bit of Left, WS transitions to 1 (SCK high)
+
+    ; --- RIGHT CHANNEL (WS = 1) ---
+    set x, 30             side 0b10   ; 1 BCLK delay period (SCK low, WS high)
+right_loop:
+    nop                   side 0b11   ; SCK rising edge (discard / no sample)
+    jmp x-- right_loop    side 0b10   ; SCK falling edge
+    nop                   side 0b01   ; SCK high, WS transitions back to 0
+.wrap
+
+% c-sdk {
+#include "hardware/clocks.h"
+#include "hardware/gpio.h"
+
+static inline void i2s_mic_program_init(PIO pio, uint sm, uint offset, uint data_pin, uint sck_pin, float sample_rate) {
+    pio_sm_config c = i2s_mic_program_get_default_config(offset);
+
+    // Set IN pin (SD from microphone)
+    sm_config_set_in_pins(&c, data_pin);
+    pio_gpio_init(pio, data_pin);
+    gpio_set_pulls(data_pin, false, false); // Floating
+
+    // Set SIDE-SET pins: sck_pin = SCK, sck_pin + 1 = WS
+    sm_config_set_sideset_pins(&c, sck_pin);
+    pio_gpio_init(pio, sck_pin);
+    pio_gpio_init(pio, sck_pin + 1);
+    
+    // Configure pin directions: SCK and WS are outputs, SD is input
+    pio_sm_set_consecutive_pindirs(pio, sm, sck_pin, 2, true);
+    pio_sm_set_consecutive_pindirs(pio, sm, data_pin, 1, false);
+
+    // Shift in 32 bits, MSB first, autopush enabled at 32 bits
+    sm_config_set_in_shift(&c, false, true, 32);
+
+    // 2 PIO instructions per BCLK cycle, 64 BCLK cycles per frame = 128 PIO cycles per frame
+    float clk_div = (float)clock_get_hz(clk_sys) / (sample_rate * 64.0f * 2.0f);
+    sm_config_set_clkdiv(&c, clk_div);
+
+    pio_sm_init(pio, sm, offset, &c);
+    pio_sm_set_enabled(pio, sm, true);
+}
+%}

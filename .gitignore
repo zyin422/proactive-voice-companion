@@ -1,0 +1,42 @@
+# Build & IDE artifacts
+build/
+cmake-build-*/
+out/
+compile_commands.json
+.DS_Store
+.vscode/
+.idea/
+*.swp
+*~
+
+# Pico SDK artifacts
+*.elf
+*.bin
+*.hex
+*.uf2
+*.map
+*.dis
+*.pio.h
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+*.egg-info/
+dist/
+
+# Secrets, local runtime state, and captured audio
+.env
+.env.*
+!.env.example
+credentials.json
+token.json
+capture/include/wifi_config.h
+!capture/include/wifi_config.h.example
+condense/data/
+condense/whisper.cpp/
+*.wav
+*.mp3
