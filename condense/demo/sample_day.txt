@@ -1,0 +1,11 @@
+# Scripted demo day: one line per speech-gated capture, "HH:MM text".
+# Loaded into today's daily log by POST /v1/day/load_sample.
+08:12 Ugh, the brakes are squeaking again. I really need to get the car into the shop this week, maybe Thursday afternoon around three.
+08:20 Okay, traffic on University Avenue is a mess. Gonna be late for lecture.
+09:05 So the professor said dynamic programming is just recursion plus memoization, and the trick is defining the subproblem first. Exam is Friday.
+10:45 Yeah Sam, no worries, I'll send you the slides tonight, I promise.
+12:30 Wait, when's the next F1 race? We should do a watch party with the team, that'd be fun.
+14:10 I'm so tired, I didn't sleep much last night. Need more coffee.
+16:40 Honestly the design review went really well, Priya liked the new dashboard.
+17:55 Tank's almost on empty, remind me to get gas on the way in tomorrow.
+18:20 I'm kind of stressed about the 374 exam on Friday. I need to start studying tomorrow night for real.

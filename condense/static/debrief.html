@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pit Wall · Race Debrief</title>
+<style>
+  :root {
+    --bg: #0a0b0d; --panel: #121418; --panel-2: #181b21; --line: #23272f;
+    --text: #e8eaed; --muted: #8a919c; --dim: #5b616b;
+    --red: #ff2d2d; --amber: #ffb020; --green: #22c55e; --purple: #b46cff; --blue: #4aa3ff;
+    --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
+    --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--sans); }
+  body { min-height: 100vh; display: flex; flex-direction: column; }
+
+  header {
+    display: flex; align-items: center; gap: 20px; padding: 14px 24px;
+    border-bottom: 1px solid var(--line); background: linear-gradient(180deg, #111318, var(--bg));
+  }
+  .brand { display: flex; align-items: baseline; gap: 12px; }
+  .brand h1 { margin: 0; font-size: 22px; letter-spacing: .14em; font-weight: 800; font-style: italic; }
+  .brand h1 span { color: var(--red); }
+  .brand small { color: var(--muted); font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+  .spacer { flex: 1; }
+  .pill { font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase;
+    padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); display: inline-flex; align-items: center; gap: 7px; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--dim); }
+  .pill.live .dot { background: var(--green); box-shadow: 0 0 8px var(--green); }
+  .pill.warn { color: var(--amber); border-color: #4a3a12; }
+
+  main { flex: 1; display: grid; grid-template-columns: minmax(260px, 1fr) minmax(360px, 1.25fr) minmax(320px, 1.15fr); gap: 16px; padding: 16px 24px 24px; min-height: 0; }
+  @media (max-width: 1100px) { main { grid-template-columns: 1fr; } }
+
+  section.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+  .panel-head { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+  .panel-head h2 { margin: 0; font-size: 12px; font-family: var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  .panel-head .count { font-family: var(--mono); font-size: 12px; color: var(--dim); }
+  .panel-body { padding: 12px 16px; overflow-y: auto; flex: 1; min-height: 0; }
+
+  button { font: inherit; cursor: pointer; }
+  .btn { background: var(--panel-2); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; font-size: 12px; font-family: var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+  .btn:hover { border-color: #3a404b; }
+
+  /* Telemetry */
+  .tele { display: grid; grid-template-columns: 52px 1fr; gap: 4px 10px; font-size: 13.5px; line-height: 1.45; }
+  .tele .t { font-family: var(--mono); color: var(--purple); font-size: 12px; padding-top: 2px; }
+  .tele .x { color: #c9cdd3; padding-bottom: 8px; border-bottom: 1px dashed #1e2228; margin-bottom: 4px; }
+  .tele .x.hit { color: var(--text); background: linear-gradient(90deg, rgba(255,176,32,.12), transparent 70%); border-radius: 4px; }
+  .empty { color: var(--dim); font-size: 13px; line-height: 1.5; }
+
+  /* Radio */
+  .radio { align-items: stretch; }
+  .radio-core { padding: 22px 20px 16px; display: flex; flex-direction: column; align-items: center; gap: 14px; border-bottom: 1px solid var(--line);
+    background: radial-gradient(ellipse at 50% 0%, rgba(255,45,45,.08), transparent 60%); }
+  .radio-state { font-family: var(--mono); font-size: 13px; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); }
+  .radio-state.speaking { color: var(--red); }
+  .radio-state.listening { color: var(--green); }
+  .bars { display: flex; align-items: center; gap: 4px; height: 56px; }
+  .bars i { display: block; width: 6px; height: 6px; border-radius: 3px; background: #2a2f38; transition: height .08s linear, background .2s; }
+  .bars.speaking i { background: var(--red); }
+  .bars.listening i { background: var(--green); }
+  .ptt { width: 148px; height: 148px; border-radius: 50%; border: 2px solid #3a1a1a; color: #fff;
+    background: radial-gradient(circle at 50% 40%, #2a1214, #140a0b); font-family: var(--mono); font-weight: 700; letter-spacing: .16em; font-size: 14px;
+    box-shadow: 0 0 0 6px #15090a, inset 0 0 30px rgba(255,45,45,.15); transition: transform .1s, box-shadow .2s; }
+  .ptt:hover { transform: scale(1.02); }
+  .ptt.on { border-color: var(--red); box-shadow: 0 0 0 6px #2a0d0e, 0 0 40px rgba(255,45,45,.35), inset 0 0 30px rgba(255,45,45,.3); }
+  .ptt small { display: block; font-weight: 500; color: var(--muted); font-size: 10px; letter-spacing: .14em; margin-top: 6px; }
+  .log { display: flex; flex-direction: column; gap: 10px; }
+  .msg { font-size: 14px; line-height: 1.45; max-width: 92%; }
+  .msg .who { font-family: var(--mono); font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 3px; }
+  .msg.agent .who { color: var(--red); }
+  .msg.user { align-self: flex-end; text-align: right; }
+  .msg.user .who { color: var(--green); }
+  .msg.sys { align-self: center; font-family: var(--mono); font-size: 11.5px; color: var(--dim); letter-spacing: .04em; }
+
+  /* Pit board */
+  .board { display: flex; flex-direction: column; gap: 10px; }
+  .row { border: 1px solid var(--line); border-left: 4px solid var(--amber); border-radius: 8px; padding: 10px 12px; background: var(--panel-2);
+    display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; animation: slidein .35s ease-out; }
+  @keyframes slidein { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: none; } }
+  .row .title { font-weight: 650; font-size: 14.5px; }
+  .row .kind { font-family: var(--mono); font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .row .quote { grid-column: 1 / -1; color: var(--muted); font-size: 12.5px; font-style: italic; }
+  .row .result { grid-column: 1 / -1; font-size: 12.5px; color: #c9cdd3; font-family: var(--mono); }
+  .row .result a { color: var(--blue); }
+  .chip { font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: .14em; padding: 3px 8px; border-radius: 4px; align-self: start; }
+  .row.pending .chip { background: rgba(255,176,32,.14); color: var(--amber); }
+  .row.running { border-left-color: var(--blue); } .row.running .chip { background: rgba(74,163,255,.14); color: var(--blue); }
+  .row.done { border-left-color: var(--green); } .row.done .chip { background: rgba(34,197,94,.14); color: var(--green); }
+  .row.skipped { border-left-color: var(--dim); opacity: .6; } .row.skipped .chip { background: #22262d; color: var(--muted); }
+  .row.failed { border-left-color: var(--red); } .row.failed .chip { background: rgba(255,45,45,.14); color: var(--red); }
+  .sim { font-family: var(--mono); font-size: 10px; color: var(--dim); letter-spacing: .1em; margin-left: 6px; }
+
+  /* Race report */
+  .report { margin-top: 14px; border: 1px solid #2c3340; border-radius: 10px; overflow: hidden; display: none; animation: slidein .4s ease-out; }
+  .report.show { display: block; }
+  .report .flag { height: 10px; background: repeating-conic-gradient(#e8eaed 0 25%, #0a0b0d 0 50%) 0 0 / 10px 10px; }
+  .report .inner { padding: 14px 16px; }
+  .report h3 { margin: 0 0 2px; font-size: 18px; font-style: italic; }
+  .report .meta { font-family: var(--mono); font-size: 11px; color: var(--muted); letter-spacing: .1em; text-transform: uppercase; margin-bottom: 10px; }
+  .report dl { margin: 0; display: grid; grid-template-columns: 92px 1fr; gap: 6px 10px; font-size: 13px; line-height: 1.45; }
+  .report dt { font-family: var(--mono); font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); padding-top: 2px; }
+  .report dd { margin: 0; }
+  .err { color: var(--red); font-family: var(--mono); font-size: 12px; padding: 0 20px 10px; text-align: center; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><h1>PIT<span>/</span>WALL</h1><small>End-of-day race debrief</small></div>
+  <div class="spacer"></div>
+  <span id="date" class="pill"></span>
+  <span id="ws-pill" class="pill"><span class="dot"></span><span id="ws-text">Server</span></span>
+</header>
+
+<main>
+  <section class="panel">
+    <div class="panel-head"><h2>Telemetry</h2><span class="count" id="tele-count"></span><div class="spacer"></div>
+      <button class="btn" id="load-sample">Load sample day</button></div>
+    <div class="panel-body"><div class="tele" id="tele"></div><div class="empty" id="tele-empty">No telemetry yet. Captures from the wearable land here as the day goes on, or load the sample day.</div></div>
+  </section>
+
+  <section class="panel radio">
+    <div class="radio-core">
+      <div class="radio-state" id="radio-state">Radio closed</div>
+      <div class="bars" id="bars"></div>
+      <button class="ptt" id="ptt">OPEN RADIO<small>start debrief</small></button>
+    </div>
+    <div class="err" id="err"></div>
+    <div class="panel-head"><h2>Team radio</h2></div>
+    <div class="panel-body"><div class="log" id="log"></div></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Pit board</h2><span class="count" id="board-count"></span></div>
+    <div class="panel-body">
+      <div class="board" id="board"><div class="empty" id="board-empty">Actions the engineer proposes from today's telemetry appear here. Nothing runs until you say "copy".</div></div>
+      <div class="report" id="report"><div class="flag"></div><div class="inner">
+        <h3 id="rp-headline"></h3><div class="meta" id="rp-meta"></div>
+        <dl>
+          <dt>Mood</dt><dd id="rp-mood"></dd>
+          <dt>Highs</dt><dd id="rp-high"></dd>
+          <dt>Lows</dt><dd id="rp-low"></dd>
+          <dt>Open</dt><dd id="rp-open"></dd>
+          <dt>Reflection</dt><dd id="rp-refl"></dd>
+        </dl></div></div>
+    </div>
+  </section>
+</main>
+
+<script src="https://unpkg.com/@elevenlabs/client@1.38.0/dist/lib.iife.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+$("date").textContent = new Date().toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+
+// ---------------------------------------------------------------- telemetry
+async function refreshTelemetry(highlight = []) {
+  const { transcript } = await (await fetch("/v1/day/transcript")).json();
+  const lines = (transcript || "").split("\n").filter(Boolean);
+  $("tele-empty").style.display = lines.length ? "none" : "";
+  $("tele-count").textContent = lines.length ? `${lines.length} captures` : "";
+  $("tele").innerHTML = lines.map(l => {
+    const m = l.match(/^\[(\d{2}:\d{2})(?::\d{2})?\]\s*(.*)$/);
+    const t = m ? m[1] : "", x = m ? m[2] : l;
+    const hit = highlight.some(q => q && x.toLowerCase().includes(q.toLowerCase().slice(0, 40)));
+    return `<div class="t">${esc(t)}</div><div class="x${hit ? " hit" : ""}">${esc(x)}</div>`;
+  }).join("");
+}
+$("load-sample").onclick = async () => { await fetch("/v1/day/load_sample", { method: "POST" }); refreshTelemetry(); };
+
+// ---------------------------------------------------------------- pit board
+const actions = new Map();      // action_id -> {kind,title,quote,state,result}
+const KIND_LABEL = { email: "Email", discord: "Discord", calendar: "Calendar", task: "Task", lookup: "Lookup" };
+const TOOL_KIND = { send_email: "email", send_discord_message: "discord", create_calendar_event: "calendar", add_task: "task", lookup_next_f1_race: "lookup" };
+
+function renderBoard() {
+  const rows = [...actions.entries()];
+  $("board-empty").style.display = rows.length ? "none" : "";
+  const done = rows.filter(([, a]) => a.state === "done").length;
+  $("board-count").textContent = rows.length ? `${done}/${rows.length} done` : "";
+  const html = rows.map(([id, a]) => {
+    const chip = { pending: "PENDING", running: "BOXING", done: "DONE", skipped: "SKIPPED", failed: "FAILED" }[a.state];
+    let result = "";
+    if (a.result) {
+      const link = a.result.link ? ` · <a href="${esc(a.result.link)}" target="_blank" rel="noopener">open</a>` : "";
+      result = `<div class="result">${esc(a.result.message)}${link}${a.result.simulated ? '<span class="sim">SIMULATED</span>' : ""}</div>`;
+    }
+    return `<div class="row ${a.state}" data-id="${esc(id)}">
+      <div><div class="kind">${esc(KIND_LABEL[a.kind] || a.kind || "Action")}</div><div class="title">${esc(a.title)}</div></div>
+      <span class="chip">${chip}</span>
+      ${a.quote ? `<div class="quote">“${esc(a.quote)}”</div>` : ""}${result}</div>`;
+  }).join("");
+  $("board").innerHTML = `<div class="empty" id="board-empty" style="display:${rows.length ? "none" : ""}">Actions the engineer proposes from today's telemetry appear here. Nothing runs until you say "copy".</div>` + html;
+  refreshTelemetry(rows.map(([, a]) => a.quote));
+}
+
+function upsert(id, patch) {
+  id = id || `x${actions.size + 1}`;
+  actions.set(id, { kind: "", title: "", quote: "", state: "pending", ...(actions.get(id) || {}), ...patch });
+  renderBoard();
+}
+
+// ---------------------------------------------------------------- client tools -> backend
+async function runAction(name, params) {
+  const kind = TOOL_KIND[name];
+  if (params.action_id) {
+    const existing = actions.get(params.action_id);
+    upsert(params.action_id, { state: "running", kind: existing?.kind || kind, title: existing?.title || name.replace(/_/g, " ") });
+  }
+  try {
+    const res = await (await fetch(`/v1/actions/${name}`, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(params || {}),
+    })).json();
+    if (params.action_id) upsert(params.action_id, { state: res.ok ? "done" : "failed", result: res });
+    if (name === "save_race_report" && res.ok) showReport(res.data);
+    if (name === "lookup_next_f1_race" && res.ok) return res.message;
+    return res.message;
+  } catch (e) {
+    if (params.action_id) upsert(params.action_id, { state: "failed", result: { message: String(e) } });
+    return `Action failed: ${e}`;
+  }
+}
+
+const clientTools = {
+  propose_action: (p) => { upsert(p.action_id, { kind: p.kind, title: p.title, quote: p.quote, state: "pending" }); return "On the pit board."; },
+  skip_action: (p) => { upsert(p.action_id, { state: "skipped", result: p.reason ? { message: p.reason } : null }); return "Skipped."; },
+  send_email: (p) => runAction("send_email", p),
+  send_discord_message: (p) => runAction("send_discord_message", p),
+  create_calendar_event: (p) => runAction("create_calendar_event", p),
+  add_task: (p) => runAction("add_task", p),
+  lookup_next_f1_race: (p) => runAction("lookup_next_f1_race", p),
+  save_race_report: (p) => runAction("save_race_report", p),
+};
+
+function showReport(r) {
+  if (!r) return;
+  $("rp-headline").textContent = r.headline || "Race report";
+  $("rp-meta").textContent = `Race report · ${r.date || ""}`;
+  $("rp-mood").textContent = r.mood || "—";
+  $("rp-high").textContent = r.highlights || "—";
+  $("rp-low").textContent = r.lowlights || "—";
+  $("rp-open").textContent = r.open_items || "—";
+  $("rp-refl").textContent = r.reflection || "—";
+  $("report").classList.add("show");
+  $("report").scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+// ---------------------------------------------------------------- radio
+const N_BARS = 21;
+$("bars").innerHTML = "<i></i>".repeat(N_BARS);
+let conversation = null, mode = "listening", rafId = null;
+
+function logMsg(kind, text) {
+  const who = { agent: "Pit Wall", user: "Driver", sys: "" }[kind];
+  const el = document.createElement("div");
+  el.className = `msg ${kind}`;
+  el.innerHTML = kind === "sys" ? esc(text) : `<div class="who">${who}</div>${esc(text)}`;
+  $("log").appendChild(el);
+  el.scrollIntoView({ behavior: "smooth", block: "end" });
+}
+
+function setRadioState(state) {
+  const el = $("radio-state");
+  el.className = `radio-state ${state}`;
+  el.textContent = { closed: "Radio closed", connecting: "Connecting…", speaking: "Engineer on radio", listening: "Listening · go ahead" }[state];
+  $("bars").className = `bars ${state}`;
+}
+
+function animateBars() {
+  const bars = $("bars").children;
+  const vol = conversation ? (mode === "speaking" ? conversation.getOutputVolume() : conversation.getInputVolume()) : 0;
+  for (let i = 0; i < bars.length; i++) {
+    const center = 1 - Math.abs(i - (N_BARS - 1) / 2) / (N_BARS / 2);
+    const h = 6 + Math.min(1, vol * 2.2) * 50 * (0.35 + 0.65 * center) * (0.7 + Math.random() * 0.3);
+    bars[i].style.height = `${h}px`;
+  }
+  rafId = requestAnimationFrame(animateBars);
+}
+
+async function playRadioClick() {
+  try {
+    const a = new Audio("/v1/sfx/radio"); a.volume = 0.7;
+    await a.play();
+    await new Promise(r => setTimeout(r, 600));
+  } catch {
+    const ctx = new AudioContext(), o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = "square"; o.frequency.value = 1400; g.gain.value = 0.05;
+    o.connect(g).connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.09);
+  }
+}
+
+async function startDebrief() {
+  if (conversation) return;
+  $("err").textContent = "";
+  setRadioState("connecting");
+  try {
+    const ctx = await (await fetch("/v1/debrief/context")).json();
+    if (!ctx.agent_id) throw new Error("No ELEVENLABS_AGENT_ID. Run: python3 setup_agent.py");
+    await navigator.mediaDevices.getUserMedia({ audio: true });
+    await playRadioClick();
+    conversation = await ElevenLabsClient.Conversation.startSession({
+      agentId: ctx.agent_id,
+      dynamicVariables: ctx.dynamic_variables,
+      clientTools,
+      onConnect: () => { logMsg("sys", "— radio open —"); $("ptt").classList.add("on"); $("ptt").innerHTML = "CLOSE RADIO<small>end debrief</small>"; },
+      onDisconnect: () => endUi(),
+      onMessage: (m) => logMsg((m.role || m.source) === "user" ? "user" : "agent", m.message),
+      onModeChange: ({ mode: m }) => { mode = m; setRadioState(m); },
+      onError: (msg) => { $("err").textContent = msg; },
+    });
+    animateBars();
+  } catch (e) {
+    $("err").textContent = e.message || String(e);
+    conversation = null;
+    setRadioState("closed");
+  }
+}
+
+function endUi() {
+  conversation = null;
+  cancelAnimationFrame(rafId);
+  for (const b of $("bars").children) b.style.height = "6px";
+  setRadioState("closed");
+  $("ptt").classList.remove("on");
+  $("ptt").innerHTML = "OPEN RADIO<small>start debrief</small>";
+  logMsg("sys", "— radio closed —");
+}
+
+$("ptt").onclick = async () => {
+  if (conversation) { const c = conversation; await c.endSession(); endUi(); }
+  else startDebrief();
+};
+
+// ---------------------------------------------------------------- live server feed
+function connectWs() {
+  const ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws/companion`);
+  ws.onopen = () => { $("ws-pill").classList.add("live"); $("ws-text").textContent = "Server live"; };
+  ws.onclose = () => { $("ws-pill").classList.remove("live"); $("ws-text").textContent = "Reconnecting"; setTimeout(connectWs, 1500); };
+  ws.onmessage = (ev) => {
+    const d = JSON.parse(ev.data);
+    if (d.type === "proactive_result" || d.type === "day_loaded") refreshTelemetry();
+    if (d.type === "start_debrief") startDebrief();   // wearable button
+  };
+}
+connectWs();
+refreshTelemetry();
+</script>
+</body>
+</html>

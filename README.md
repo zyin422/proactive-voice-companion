@@ -51,7 +51,19 @@ uvicorn server:app --host 0.0.0.0 --port 8000
 ```
 Open `http://localhost:8000/companion` for the WebSocket companion UI and browser-mic fallback.
 
-### 2. Wearable Firmware (`capture/`)
+### 2. Pit Wall: end-of-day race debrief (`condense/`)
+The always-on mic logs your day as "telemetry". At the end of the day an ElevenLabs voice agent plays your race engineer: it reads the day's transcript, proposes concrete actions on a pit board (email, Discord, calendar, tasks, next F1 race via OpenF1), runs each one only after you say "copy", asks how the day went, and saves a race report journal entry.
+```bash
+cd condense
+# In .env: ELEVENLABS_API_KEY (required); optional DRIVER_NAME, DISCORD_WEBHOOK_URL, SMTP_* for real email
+python3 setup_agent.py          # creates the agent + client tools, writes ELEVENLABS_AGENT_ID to .env
+uvicorn server:app --port 8000
+```
+Open `http://localhost:8000/debrief`, click **Load sample day** (`demo/sample_day.txt`), then **OPEN RADIO**. Email recipients come from `data/contacts.json` (`{"sam": "sam@yourdomain.com"}`), and any action without credentials runs in a clearly labeled simulation mode. Uploaded audio is transcribed with ElevenLabs Scribe when `ELEVENLABS_API_KEY` is set (local whisper.cpp otherwise). The wearable button can start the debrief with `POST /v1/debrief/trigger`.
+
+ElevenLabs features: Agents (client tools, dynamic variables), TTS, Scribe STT, Sound Effects.
+
+### 3. Wearable Firmware (`capture/`)
 Requires `PICO_SDK_PATH` (or `PICO_SDK_FETCH_FROM_GIT=1`) and `arm-none-eabi-gcc`:
 ```bash
 cp capture/include/wifi_config.h.example capture/include/wifi_config.h
