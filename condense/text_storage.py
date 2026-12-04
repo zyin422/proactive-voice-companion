@@ -93,3 +93,63 @@ class TextStorage:
                 if line.strip():
                     commitments.append(line.strip())
         return commitments[-limit:]
+
+    def get_recent_lectures(self, limit: int = 5) -> List[dict]:
+        """Returns parsed metadata and key points from the most recent lecture notes."""
+        lecture_dir = self.base_dir / "lectures"
+        if not lecture_dir.exists():
+            return []
+        files = sorted(lecture_dir.glob("*.txt"))[-limit:]
+        lectures = []
+        for path in files:
+            content = path.read_text(encoding="utf-8")
+            subject = path.stem
+            key_points = []
+            for line in content.splitlines():
+                stripped = line.strip()
+                if stripped.startswith("COURSE / TOPIC:"):
+                    subject = stripped.split(":", 1)[1].strip()
+                elif stripped.startswith("* "):
+                    key_points.append(stripped[2:].strip())
+            lectures.append({
+                "filename": path.name,
+                "subject": subject,
+                "key_points": key_points,
+                "content": content,
+            })
+        return lectures
+
+    def get_recent_logs(self, limit: int = 20) -> List[dict]:
+        """Returns the most recent timestamped transcript entries from daily logs."""
+        log_dir = self.base_dir / "daily_logs"
+        if not log_dir.exists():
+            return []
+        entries = []
+        for path in sorted(log_dir.glob("*_daily_log.txt")):
+            date_part = path.stem.replace("_daily_log", "")
+            for line in path.read_text(encoding="utf-8").splitlines():
+                stripped = line.strip()
+                if not stripped:
+                    continue
+                if stripped.startswith("[") and "]" in stripped:
+                    ts_part, text_part = stripped[1:].split("]", 1)
+                    entries.append({
+                        "timestamp": f"{date_part} {ts_part.strip()}",
+                        "transcript": text_part.strip(),
+                    })
+                else:
+                    entries.append({
+                        "timestamp": date_part,
+                        "transcript": stripped,
+                    })
+        return entries[-limit:]
+
+    def clear_all_logs(self) -> None:
+        """Deletes all stored daily logs, lectures, tasks, and commitments."""
+        for sub in ("daily_logs", "lectures"):
+            d = self.base_dir / sub
+            if d.exists():
+                for p in d.glob("*.txt"):
+                    p.unlink(missing_ok=True)
+        for fname in ("tasks.txt", "commitments.txt"):
+            (self.base_dir / fname).unlink(missing_ok=True)

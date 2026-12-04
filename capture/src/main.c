@@ -55,8 +55,11 @@ static uint32_t usb_samples_recorded = 0;
 static int16_t wifi_audio_buf[WIFI_BUFFER_SAMPLES];
 static uint32_t wifi_samples_recorded = 0;
 static bool wifi_recording_active = false;
+static bool wifi_upload_pending = false;
 static uint32_t speech_streak = 0;
 static bool wifi_ready = false;
+static uint32_t warmup_frames = 15; // Discard first ~300ms INMP441 power-on transient
+static uint32_t meter_tick = 0;
 
 // DMA Interrupt Handler
 static void dma_handler(void) {
@@ -72,7 +75,7 @@ static void dma_handler(void) {
 
 // Process 32-bit raw words into 16-bit PCM and evaluate VAD energy or stream PCM
 static void process_frame(const int32_t *raw_buf) {
-    int16_t pcm_samples[FRAME_SAMPLES];
+    static int16_t pcm_samples[FRAME_SAMPLES];
     uint64_t energy = 0;
     int16_t max_amp = 0;
 
@@ -87,6 +90,11 @@ static void process_frame(const int32_t *raw_buf) {
         if (-sample > max_amp) max_amp = -sample;
 
         energy += (uint64_t)sample * (uint64_t)sample;
+    }
+
+    if (warmup_frames > 0) {
+        warmup_frames--;
+        return;
     }
 
     bool is_speech = (energy > VAD_THRESHOLD);
@@ -129,34 +137,19 @@ static void process_frame(const int32_t *raw_buf) {
 
         if (wifi_samples_recorded >= WIFI_BUFFER_SAMPLES) {
             wifi_recording_active = false;
-            printf("[*] Captured %u samples. Uploading to %s:%d%s over Wi-Fi...\n",
-                   wifi_samples_recorded, SERVER_HOST, SERVER_PORT, SERVER_PATH);
-
-            // Blink LED during upload
+            wifi_upload_pending = true;
             cyw43_arch_gpio_put(CYW43_WL_GPIO_LED_PIN, 0);
-
-            bool ok = wifi_uploader_post_wav(
-                SERVER_HOST,
-                SERVER_PORT,
-                SERVER_PATH,
-                wifi_audio_buf,
-                wifi_samples_recorded,
-                DEVICE_TOKEN
-            );
-
-            if (ok) {
-                printf("[OK] Upload successful! Server acknowledged.\n");
-            } else {
-                printf("[ERROR] Wi-Fi upload failed.\n");
-            }
-
-            cyw43_arch_gpio_put(CYW43_WL_GPIO_LED_PIN, 0);
-            printf("[*] Resuming listening for speech...\n\n");
         }
         return;
     }
 
-    // Visual Meter for Serial Console during Idle
+    // Visual Meter for Serial Console during Idle (throttled to ~5 Hz)
+    meter_tick++;
+    if (meter_tick < 10) {
+        return;
+    }
+    meter_tick = 0;
+
     int bars = (int)(energy / 100000ULL);
     if (bars > 30) bars = 30;
 
@@ -285,6 +278,30 @@ int main(void) {
             buf_1_ready = false;
             process_frame(dma_buf_1);
             dma_channel_set_write_addr(dma_chan_1, dma_buf_1, false);
+        }
+        if (wifi_upload_pending) {
+            wifi_upload_pending = false;
+            printf("[*] Captured %u samples. Uploading to %s:%d%s over Wi-Fi...\n",
+                   wifi_samples_recorded, SERVER_HOST, SERVER_PORT, SERVER_PATH);
+
+            bool ok = wifi_uploader_post_wav(
+                SERVER_HOST,
+                SERVER_PORT,
+                SERVER_PATH,
+                wifi_audio_buf,
+                wifi_samples_recorded,
+                DEVICE_TOKEN
+            );
+
+            if (ok) {
+                printf("[OK] Upload successful! Server acknowledged.\n");
+            } else {
+                printf("[ERROR] Wi-Fi upload failed.\n");
+            }
+
+            cyw43_arch_gpio_put(CYW43_WL_GPIO_LED_PIN, 0);
+            speech_streak = 0;
+            printf("[*] Resuming listening for speech...\n\n");
         }
         tight_loop_contents();
     }

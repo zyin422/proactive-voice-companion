@@ -3,494 +3,403 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Wearable Voice Companion • Live Telemetry</title>
+  <title>Pico Transcripts</title>
   <style>
     :root {
-      --bg: #f8fafc;
-      --card-bg: #ffffff;
-      --border: rgba(15, 23, 42, 0.08);
-      --text-main: #0f172a;
-      --text-muted: #475569;
-      --indigo: #4f46e5;
-      --sage-bg: #ecfdf5;
-      --sage-text: #065f46;
-      --sage-border: #a7f3d0;
+      --bg: #f7f7f5;
+      --surface: #ffffff;
+      --border: #e4e4e0;
+      --ink: #18181b;
+      --muted: #71717a;
       --amber: #d97706;
-      --radius: 18px;
+      --charcoal: #27272a;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Avenir Next", Avenir, "Segoe UI", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       background: var(--bg);
-      color: var(--text-main);
-      padding: 24px;
+      color: var(--ink);
+      padding: 28px 20px;
       line-height: 1.5;
     }
 
-    .container {
-      max-width: 1100px;
+    .wrap {
+      max-width: 720px;
       margin: 0 auto;
     }
 
-    /* Header */
     header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 24px;
-      padding-bottom: 16px;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
       border-bottom: 1px solid var(--border);
-    }
-    .brand h1 {
-      font-size: 1.4rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
-    .brand p {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-    }
-    .status-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      background: var(--sage-bg);
-      color: var(--sage-text);
-      border: 1px solid var(--sage-border);
-    }
-    .status-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #10b981;
-      display: inline-block;
+      gap: 12px;
+      flex-wrap: wrap;
     }
 
-    /* Bento Grid Layout */
-    .bento-grid {
-      display: grid;
-      grid-template-columns: repeat(12, 1fr);
-      gap: 20px;
-    }
-
-    .card {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.02), 0 6px 20px rgba(0,0,0,0.02);
-      position: relative;
-    }
-
-    /* Hero Card (Span 8) */
-    .hero-card {
-      grid-column: span 8;
-      border-top: 3px solid var(--indigo);
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    /* Companion Cards */
-    .metric-card {
-      grid-column: span 4;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-
-    .card-title {
-      font-size: 0.8rem;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--text-muted);
-      font-weight: 700;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .transcript-box {
-      background: #f1f5f9;
-      border-radius: 12px;
-      padding: 16px;
-      min-height: 110px;
+    h1 {
       font-size: 1.05rem;
-      color: var(--text-main);
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
+      font-weight: 600;
+      letter-spacing: -0.01em;
     }
 
-    .spoken-agent-box {
-      background: #eef2ff;
-      border: 1px solid #c7d2fe;
-      border-radius: 12px;
-      padding: 16px;
-      display: flex;
-      gap: 12px;
-      align-items: flex-start;
-    }
-
-    .agent-avatar {
-      background: var(--indigo);
-      color: white;
-      font-size: 0.75rem;
-      font-weight: 700;
-      padding: 4px 8px;
-      border-radius: 6px;
-      text-transform: uppercase;
-      flex-shrink: 0;
-    }
-
-    .agent-text {
-      font-size: 0.95rem;
-      color: #1e1b4b;
-      font-weight: 500;
-    }
-
-    .audio-controls {
+    .controls {
       display: flex;
       align-items: center;
-      gap: 12px;
-      margin-top: 8px;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
-    button.btn {
-      background: var(--indigo);
-      color: white;
-      border: none;
-      padding: 8px 16px;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
+    .status {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-    }
-    button.btn:hover { background: #4338ca; }
-    button.btn-outline {
-      background: transparent;
-      color: var(--text-main);
+      font-size: 0.78rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--muted);
+      padding: 4px 10px;
       border: 1px solid var(--border);
-    }
-    button.btn-outline:hover { background: #f1f5f9; }
-
-    /* Telemetry Stats */
-    .metric-value {
-      font-size: 2.2rem;
-      font-weight: 700;
-      color: var(--text-main);
-      letter-spacing: -0.03em;
-      margin: 8px 0;
-      font-variant-numeric: tabular-nums;
-    }
-    .metric-sub {
-      font-size: 0.8rem;
-      color: var(--text-muted);
+      border-radius: 6px;
+      background: var(--surface);
     }
 
-    /* List Card Spans */
-    .list-card-left {
-      grid-column: span 6;
-      max-height: 380px;
-      overflow-y: auto;
-    }
-    .list-card-right {
-      grid-column: span 6;
-      max-height: 380px;
-      overflow-y: auto;
+    .pip {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--amber);
     }
 
-    .item-list {
+    .pip.offline {
+      background: #a1a1aa;
+    }
+
+    button {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      padding: 6px 11px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--charcoal);
+      cursor: pointer;
+    }
+
+    button:hover {
+      border-color: var(--charcoal);
+    }
+
+    button.primary {
+      background: var(--charcoal);
+      color: #ffffff;
+      border-color: var(--charcoal);
+    }
+
+    button.primary:hover {
+      background: #3f3f46;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .activity {
+      font-size: 0.82rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--muted);
+      margin-bottom: 14px;
+      min-height: 20px;
+    }
+
+    .activity.busy {
+      color: var(--amber);
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--charcoal);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    .panel.visible {
+      display: block;
+    }
+
+    .panel-title {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.74rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .panel pre {
+      font-family: inherit;
+      white-space: pre-wrap;
+      font-size: 0.92rem;
+      color: var(--ink);
+    }
+
+    .panel a {
+      color: var(--amber);
+      text-decoration: underline;
+    }
+
+    .feed {
       list-style: none;
-      margin-top: 12px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 10px;
     }
 
-    .item-row {
-      padding: 10px 14px;
-      border-radius: 10px;
-      background: #f8fafc;
+    .entry {
+      background: var(--surface);
       border: 1px solid var(--border);
-      font-size: 0.9rem;
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+
+    .meta {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-bottom: 4px;
     }
 
-    .item-tag {
-      font-size: 0.75rem;
-      font-weight: 600;
-      padding: 2px 8px;
-      border-radius: 999px;
-      text-transform: uppercase;
+    .text {
+      font-size: 0.96rem;
+      color: var(--ink);
     }
-    .tag-commitment { background: #fef3c7; color: #92400e; }
-    .tag-task { background: #e0e7ff; color: #3730a3; }
-    .tag-racing { background: #fee2e2; color: #991b1b; }
 
-    @media (max-width: 768px) {
-      .hero-card, .metric-card, .list-card-left, .list-card-right {
-        grid-column: span 12;
-      }
-      body { padding: 16px; }
+    .reply {
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border);
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .empty {
+      color: var(--muted);
+      font-size: 0.9rem;
+      padding: 24px 0;
+      text-align: center;
+      border: 1px dashed var(--border);
+      border-radius: 8px;
     }
   </style>
 </head>
 <body>
-  <div class="container">
+  <div class="wrap">
     <header>
-      <div class="brand">
-        <h1>Wearable Voice Companion</h1>
-        <p>Pico 2 W Hardware • Whisper.cpp • ElevenLabs Voice Engine</p>
-      </div>
-      <div class="status-badge" id="conn-status">
-        <span class="status-dot"></span>
-        <span id="conn-text">Live WebSocket</span>
+      <h1>Pico Recent Transcripts</h1>
+      <div class="controls">
+        <span class="status">
+          <span class="pip offline" id="conn-pip"></span>
+          <span id="conn-text">connecting</span>
+        </span>
+        <button id="mute-btn" onclick="toggleAudio()">Audio: ON</button>
       </div>
     </header>
 
-    <div class="bento-grid">
-      <!-- Hero Card: Real-time Voice Interaction -->
-      <div class="card hero-card">
-        <div class="card-title">
-          <span>Active Speech & ElevenLabs Response</span>
-          <span style="font-family: monospace; font-size: 0.75rem;" id="rtf-tag">RTF: 0.31x (NEON)</span>
-        </div>
-
-        <div class="transcript-box" id="transcript-display">
-          <p style="color: #94a3b8; font-style: italic;">Listening for incoming audio transmission from Pico 2 W...</p>
-        </div>
-
-        <div class="spoken-agent-box" id="agent-box">
-          <div class="agent-avatar">Jarvis</div>
-          <div style="flex: 1;">
-            <div class="agent-text" id="agent-speech">"Voice engine ready. Standing by for incoming memo, commitment, or arrival briefing query."</div>
-            <div class="audio-controls">
-              <button class="btn" id="play-btn" onclick="replayAudio()">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-                Replay Voice
-              </button>
-              <button class="btn btn-outline" id="mic-btn" onclick="toggleMicCapture()">
-                <span id="mic-label">Hold/Tap Mic (4s)</span>
-              </button>
-              <button class="btn btn-outline" onclick="triggerBriefing()">
-                Arrival Briefing
-              </button>
-              <button class="btn btn-outline" id="mute-btn" onclick="toggleMute()">
-                <span id="mute-label">Auto-Play: ON</span>
-              </button>
-            </div>
-            <div style="display: flex; gap: 8px; margin-top: 12px;">
-              <input id="sim-input" type="text" placeholder="Type or test utterance (e.g. 'I will send slides tomorrow at 2 pm')..." style="flex:1; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border); font-size: 0.85rem;" onkeydown="if(event.key==='Enter') sendSimText()">
-              <button class="btn btn-outline" onclick="sendSimText()">Send</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Telemetry Companion Card -->
-      <div class="card metric-card">
-        <div class="card-title">Server Telemetry</div>
-        <div>
-          <div class="metric-value" id="task-counter">0</div>
-          <div class="metric-sub">Active tasks ready at your desk</div>
-        </div>
-        <div style="border-top: 1px solid var(--border); padding-top: 12px; margin-top: 12px;">
-          <div style="display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 4px;">
-            <span style="color: var(--text-muted);">Campus IP:</span>
-            <span style="font-family: monospace; font-weight: 600;">10.192.40.251:8000</span>
-          </div>
-          <div style="display: flex; justify-content: space-between; font-size: 0.85rem;">
-            <span style="color: var(--text-muted);">Voice Model:</span>
-            <span style="font-family: monospace; font-weight: 600;">eleven_flash_v2_5</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Commitments Log (Left) -->
-      <div class="card list-card-left">
-        <div class="card-title">
-          <span>Caught Commitments</span>
-          <span class="item-tag tag-commitment" id="com-count">0 logged</span>
-        </div>
-        <ul class="item-list" id="commitments-list">
-          <li class="item-row" style="color: #94a3b8; font-style: italic;">No commitments detected yet. Speak "I will..." or "I'll send..."</li>
-        </ul>
-      </div>
-
-      <!-- Desk Tasks Checklist (Right) -->
-      <div class="card list-card-right">
-        <div class="card-title">
-          <span>Pre-Generated Desk Checklist</span>
-          <span class="item-tag tag-task" id="tasks-badge">0 items</span>
-        </div>
-        <ul class="item-list" id="tasks-list">
-          <li class="item-row" style="color: #94a3b8; font-style: italic;">No tasks yet. Speak "Remember to..." or "Need to..."</li>
-        </ul>
-      </div>
+    <div class="actions">
+      <button class="primary" onclick="summarizeTranscripts()">Summarize Transcripts</button>
+      <button onclick="postToCalendar()">Post to Calendar</button>
+      <button onclick="clearTranscripts()">Clear Transcripts</button>
     </div>
+
+    <div class="activity" id="activity">VAD standing by for Pico audio...</div>
+
+    <div class="panel" id="summary-panel">
+      <div class="panel-title" id="summary-title">Summary</div>
+      <pre id="summary-body"></pre>
+    </div>
+
+    <ul class="feed" id="feed">
+      <li class="empty">Waiting for transcripts from Pico 2 W...</li>
+    </ul>
   </div>
 
   <script>
-    let autoPlay = true;
-    let lastAudioUrl = null;
-    let audioPlayer = new Audio();
+    const MAX_ITEMS = 25;
+    let items = [];
+    let audioEnabled = true;
+    let priorityPlaying = false;
+    const player = new Audio();
+    player.onended = () => { priorityPlaying = false; };
 
-    function toggleMute() {
-      autoPlay = !autoPlay;
-      document.getElementById('mute-label').innerText = autoPlay ? 'Auto-Play: ON' : 'Auto-Play: OFF';
-    }
-
-    function replayAudio() {
-      if (lastAudioUrl) {
-        audioPlayer.src = lastAudioUrl;
-        audioPlayer.play().catch(e => console.log('Audio playback policy:', e));
+    function toggleAudio() {
+      audioEnabled = !audioEnabled;
+      document.getElementById('mute-btn').textContent = audioEnabled ? 'Audio: ON' : 'Audio: OFF';
+      if (!audioEnabled) {
+        player.pause();
+        priorityPlaying = false;
       }
     }
 
-    // Connect WebSocket to local server
+    function playAudio(url, isPriority = false) {
+      if (!audioEnabled || !url) return;
+      if (!isPriority && priorityPlaying && !player.paused) return;
+      player.pause();
+      priorityPlaying = isPriority;
+      player.src = url;
+      player.play().catch(() => { priorityPlaying = false; });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function render() {
+      const feed = document.getElementById('feed');
+      if (!items.length) {
+        feed.innerHTML = '<li class="empty">Waiting for transcripts from Pico 2 W...</li>';
+        return;
+      }
+
+      feed.innerHTML = items.slice(0, MAX_ITEMS).map(item => {
+        const tag = item.intent ? escapeHtml(item.intent) : 'logged';
+        const reply = item.spoken_response
+          ? `<div class="reply">Agent: ${escapeHtml(item.spoken_response)}</div>`
+          : '';
+        return `
+          <li class="entry">
+            <div class="meta">
+              <span>${escapeHtml(item.timestamp || '')}</span>
+              <span>${tag}</span>
+            </div>
+            <div class="text">${escapeHtml(item.transcript || '')}</div>
+            ${reply}
+          </li>
+        `;
+      }).join('');
+    }
+
+    function setActivity(msg, busy) {
+      const el = document.getElementById('activity');
+      el.textContent = msg;
+      el.className = busy ? 'activity busy' : 'activity';
+    }
+
+    function showSummary(data) {
+      const panel = document.getElementById('summary-panel');
+      document.getElementById('summary-title').textContent = `Summary (${data.count || 0} transcripts)`;
+      document.getElementById('summary-body').textContent = data.summary || '';
+      panel.className = 'panel visible';
+      playAudio(data.audio_url, true);
+    }
+
+    function showCalendarResult(data) {
+      const panel = document.getElementById('summary-panel');
+      document.getElementById('summary-title').textContent = 'Calendar Action';
+      const lines = [data.spoken_response || ''];
+      if (Array.isArray(data.created_events)) {
+        for (const ev of data.created_events) {
+          lines.push(`Created: ${ev.summary} (${ev.start})${ev.htmlLink ? ' — ' + ev.htmlLink : ''}`);
+        }
+      }
+      if (Array.isArray(data.conflicts)) {
+        for (const c of data.conflicts) {
+          lines.push(`Conflict: ${c.item} overlaps with ${c.conflict}`);
+        }
+      }
+      document.getElementById('summary-body').textContent = lines.filter(Boolean).join('\n');
+      panel.className = 'panel visible';
+      playAudio(data.audio_url, true);
+    }
+
+    async function summarizeTranscripts() {
+      setActivity('Summarizing transcripts...', true);
+      const res = await fetch('/v1/transcripts/summarize', { method: 'POST' });
+      const data = await res.json();
+      setActivity('VAD standing by for Pico audio...', false);
+      showSummary(data);
+    }
+
+    async function postToCalendar() {
+      setActivity('Posting summary items to Google Calendar...', true);
+      const res = await fetch('/v1/transcripts/schedule', { method: 'POST' });
+      const data = await res.json();
+      setActivity('VAD standing by for Pico audio...', false);
+      showCalendarResult(data);
+    }
+
+    async function clearTranscripts() {
+      await fetch('/v1/transcripts/clear', { method: 'POST' });
+      items = [];
+      render();
+      document.getElementById('summary-panel').className = 'panel';
+      setActivity('Transcripts cleared. VAD standing by...', false);
+    }
+
     const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
     const wsUrl = `${protocol}//${window.location.host}/ws/companion`;
-    let ws;
 
-    function connectWs() {
-      ws = new WebSocket(wsUrl);
+    function connect() {
+      const ws = new WebSocket(wsUrl);
 
       ws.onopen = () => {
-        document.getElementById('conn-status').style.background = '#ecfdf5';
-        document.getElementById('conn-text').innerText = 'Live WebSocket';
-        console.log('[WS] Connected to companion server');
+        document.getElementById('conn-pip').className = 'pip';
+        document.getElementById('conn-text').textContent = 'live';
       };
 
       ws.onmessage = (event) => {
         const data = JSON.parse(event.data);
-        console.log('[WS] Event:', data);
 
-        if (data.type === 'init' || data.type === 'state_update') {
-          updateLists(data.tasks, data.commitments);
-        } else if (data.type === 'proactive_result') {
-          handleProactiveResult(data);
+        if (data.type === 'init' && Array.isArray(data.transcripts)) {
+          items = [...data.transcripts].reverse();
+          render();
         } else if (data.type === 'processing') {
-          document.getElementById('transcript-display').innerHTML =
-            `<p style="color: #d97706; font-style: italic;">Ingesting audio from ${data.filename}... Whisper STT running.</p>`;
+          setActivity(`Transcribing ${data.filename || 'audio'}...`, true);
+        } else if (data.type === 'idle') {
+          setActivity('VAD standing by for Pico audio...', false);
+        } else if (data.type === 'cleared') {
+          items = [];
+          render();
+          document.getElementById('summary-panel').className = 'panel';
+        } else if (data.type === 'proactive_result') {
+          setActivity('VAD standing by for Pico audio...', false);
+          items.unshift({
+            timestamp: data.timestamp,
+            transcript: data.transcript,
+            intent: data.intent,
+            spoken_response: data.spoken_response,
+          });
+          if (items.length > MAX_ITEMS) items = items.slice(0, MAX_ITEMS);
+          render();
+          playAudio(data.audio_url);
+        } else if (data.type === 'summary_result') {
+          showSummary(data);
+        } else if (data.type === 'calendar_result') {
+          showCalendarResult(data);
         }
       };
 
       ws.onclose = () => {
-        document.getElementById('conn-status').style.background = '#fef2f2';
-        document.getElementById('conn-text').innerText = 'Reconnecting...';
-        setTimeout(connectWs, 2000);
+        document.getElementById('conn-pip').className = 'pip offline';
+        document.getElementById('conn-text').textContent = 'reconnecting';
+        setTimeout(connect, 2000);
       };
     }
 
-    function handleProactiveResult(data) {
-      const clashHtml = data.clash_detected
-        ? `<div style="margin-top:6px; padding:6px 10px; border-radius:8px; background:#fef3c7; color:#92400e; font-size:0.8rem; font-weight:600;">Schedule Clash Flagged: ${data.clash_detected}</div>`
-        : '';
-      document.getElementById('transcript-display').innerHTML =
-        `<strong>"${data.transcript}"</strong><div style="font-size: 0.8rem; color: #64748b; margin-top: 6px;">Intent: ${data.intent.toUpperCase()} • Actions: ${data.actions_taken.join(', ')}</div>${clashHtml}`;
-
-      document.getElementById('agent-speech').innerText = data.spoken_response
-        ? `"${data.spoken_response}"`
-        : '[Silent during flow — condensed to notes without interrupting]';
-
-      if (data.audio_url) {
-        lastAudioUrl = data.audio_url;
-        if (autoPlay) {
-          audioPlayer.src = lastAudioUrl;
-          audioPlayer.play().catch(err => {
-            console.log("Browser auto-play blocked; click Replay Voice to enable", err);
-          });
-        }
-      }
-
-      if (data.tasks || data.commitments) {
-        updateLists(data.tasks, data.commitments);
-      }
-    }
-
-    async function triggerBriefing() {
-      await fetch('/v1/briefing/arrival', { method: 'POST' });
-    }
-
-    async function sendSimText() {
-      const input = document.getElementById('sim-input');
-      const text = input.value.trim();
-      if (!text) return;
-      input.value = '';
-      await fetch('/v1/text/ingest', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text })
-      });
-    }
-
-    let isRecording = false;
-    async function toggleMicCapture() {
-      if (isRecording) return;
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        const recorder = new MediaRecorder(stream);
-        const chunks = [];
-        isRecording = true;
-        document.getElementById('mic-label').innerText = 'Recording (4s)...';
-        recorder.ondataavailable = e => chunks.push(e.data);
-        recorder.onstop = async () => {
-          stream.getTracks().forEach(t => t.stop());
-          isRecording = false;
-          document.getElementById('mic-label').innerText = 'Hold/Tap Mic (4s)';
-          const blob = new Blob(chunks, { type: 'audio/webm' });
-          const fd = new FormData();
-          fd.append('file', blob, 'browser_mic.webm');
-          await fetch('/v1/audio/upload', {
-            method: 'POST',
-            headers: { 'x-device-token': 'super_secret_pico_token_123' },
-            body: fd
-          });
-        };
-        recorder.start();
-        setTimeout(() => { if (recorder.state === 'recording') recorder.stop(); }, 4000);
-      } catch (err) {
-        isRecording = false;
-        document.getElementById('mic-label').innerText = 'Mic Blocked';
-        console.error('Mic capture error:', err);
-      }
-    }
-
-    function updateLists(tasks, commitments) {
-      if (tasks) {
-        document.getElementById('task-counter').innerText = tasks.length;
-        document.getElementById('tasks-badge').innerText = `${tasks.length} items`;
-        const listEl = document.getElementById('tasks-list');
-        if (tasks.length === 0) {
-          listEl.innerHTML = '<li class="item-row" style="color: #94a3b8; font-style: italic;">No tasks yet. Speak "Remember to..."</li>';
-        } else {
-          listEl.innerHTML = tasks.map(t => `<li class="item-row"><span>${t}</span><span class="item-tag tag-task">Desk Ready</span></li>`).join('');
-        }
-      }
-
-      if (commitments) {
-        document.getElementById('com-count').innerText = `${commitments.length} logged`;
-        const listEl = document.getElementById('commitments-list');
-        if (commitments.length === 0) {
-          listEl.innerHTML = '<li class="item-row" style="color: #94a3b8; font-style: italic;">No commitments detected yet.</li>';
-        } else {
-          listEl.innerHTML = commitments.map(c => `<li class="item-row"><span>${c}</span><span class="item-tag tag-commitment">Active</span></li>`).join('');
-        }
-      }
-    }
-
-    connectWs();
+    connect();
   </script>
 </body>
 </html>

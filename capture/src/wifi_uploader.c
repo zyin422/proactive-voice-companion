@@ -328,10 +328,14 @@ static err_t on_tcp_recv(void *arg, struct tcp_pcb *tpcb, struct pbuf *p, err_t 
     tcp_recved(tpcb, p->tot_len);
     pbuf_free(p);
 
-    // If a valid HTTP status has been parsed, complete and close cleanly
+    // If a valid HTTP status has been parsed, detach callbacks and close cleanly
     if (ctx->http_status > 0) {
         ctx->complete = true;
         ctx->pcb = NULL;
+        tcp_arg(tpcb, NULL);
+        tcp_err(tpcb, NULL);
+        tcp_recv(tpcb, NULL);
+        tcp_sent(tpcb, NULL);
         tcp_close(tpcb);
     }
 
@@ -378,7 +382,7 @@ bool wifi_uploader_post_wav(const char *server_ip,
 
     // 1. Construct 44-byte standard RIFF/WAV header (16 kHz, 16-bit, mono)
     uint32_t data_bytes = (uint32_t)(num_samples * sizeof(int16_t));
-    wav_header_t wav_hdr;
+    static wav_header_t wav_hdr;
     memcpy(wav_hdr.riff_tag, "RIFF", 4);
     wav_hdr.riff_size = 36 + data_bytes;
     memcpy(wav_hdr.wave_tag, "WAVE", 4);
@@ -394,22 +398,22 @@ bool wifi_uploader_post_wav(const char *server_ip,
     wav_hdr.data_size = data_bytes;
 
     // 2. Format multipart/form-data delimiters
-    const char part_prefix[] =
+    static const char part_prefix[] =
         "--" MULTIPART_BOUNDARY "\r\n"
         "Content-Disposition: form-data; name=\"file\"; filename=\"recording.wav\"\r\n"
         "Content-Type: audio/wav\r\n"
         "\r\n";
 
-    const char part_suffix[] =
+    static const char part_suffix[] =
         "\r\n--" MULTIPART_BOUNDARY "--\r\n";
 
     size_t body_content_length = strlen(part_prefix) + sizeof(wav_header_t) + data_bytes + strlen(part_suffix);
 
-    upload_ctx_t ctx;
+    static upload_ctx_t ctx;
     memset(&ctx, 0, sizeof(ctx));
 
     // 3. Format HTTP request headers + initial multipart prefix into header_buf
-    char host_hdr[128];
+    static char host_hdr[128];
     if (port == 80 || port == 0) {
         snprintf(host_hdr, sizeof(host_hdr), "Host: %s\r\n", server_ip);
     } else {

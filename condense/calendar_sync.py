@@ -21,9 +21,15 @@ class CalendarSync:
             creds = Credentials.from_authorized_user_file(self.token_path, SCOPES)
 
         if not creds or not creds.valid:
+            refreshed = False
             if creds and creds.expired and creds.refresh_token:
-                creds.refresh(Request())
-            else:
+                try:
+                    creds.refresh(Request())
+                    refreshed = True
+                except Exception:
+                    if self.non_interactive:
+                        raise
+            if not refreshed:
                 if self.non_interactive:
                     raise RuntimeError("Calendar OAuth token missing or expired in non-interactive mode.")
                 if not os.path.exists(self.credentials_path):
